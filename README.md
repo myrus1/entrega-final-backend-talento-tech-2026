@@ -1,64 +1,191 @@
-# Backend
+# Backend — E-commerce Talento Tech
 
 Backend REST del proyecto final del curso **Backend con Java Spring Boot** (Talento Tech).
 Alumno: Mendez Facundo.
 
-Este proyecto es la migración a Spring Boot de la pre-entrega de consola: el CRUD de productos que antes se manejaba desde un menú ahora se expone como API HTTP con persistencia en base de datos.
+API de e-commerce con **CRUD de productos** y **gestión de pedidos**: valida stock, calcula
+totales, descuenta inventario y expone el historial de pedidos por usuario. Persiste en
+**PostgreSQL** y se ejecuta con **Docker Compose**.
+
+## 🧱 Stack
+
+- Java 21 en ejecución (el proyecto compila con `release` 17)
+- Spring Boot 4.2.0 (Web MVC, Data JPA, Bean Validation)
+- PostgreSQL 16
+- Docker + Docker Compose
+- H2 para tests
+- JUnit 6, Mockito, AssertJ, MockMvc
+- Maven Wrapper
+
+## ⚙️ Variables de entorno
+
+Copiar `.env.example` a `.env` y ajustar los valores. El archivo `.env` está ignorado por git.
+
+| Variable | Descripción | Ejemplo |
+| --- | --- | --- |
+| `POSTGRES_DB` | Nombre de la base usada por el contenedor | `techlab` |
+| `POSTGRES_USER` | Usuario de PostgreSQL | `techlab` |
+| `POSTGRES_PASSWORD` | Contraseña de PostgreSQL | `change_me` |
+| `DB_URL` | JDBC de conexión de la aplicación (ejecución local) | `jdbc:postgresql://localhost:5432/techlab` |
+| `DB_USERNAME` | Usuario que usa la aplicación | `techlab` |
+| `DB_PASSWORD` | Contraseña que usa la aplicación | `change_me` |
+| `APP_CORS_ALLOWED_ORIGINS` | Orígenes permitidos para CORS, separados por coma | `http://localhost:3000` |
+
+```bash
+cp .env.example .env
+```
 
 ## 🚀 Cómo ejecutar
 
-Requiere JDK 17 o superior. El proyecto incluye el Maven Wrapper.
+### Con Docker Compose (recomendado)
+
+Levanta PostgreSQL y la API juntos:
 
 ```bash
+cp .env.example .env
+docker compose up --build
+```
+
+La API queda disponible en `http://localhost:8080`. Los datos de PostgreSQL se guardan en el
+volumen `postgres-data`.
+
+Para detener los servicios:
+
+```bash
+docker compose down
+```
+
+Para detenerlos y borrar también los datos:
+
+```bash
+docker compose down -v
+```
+
+### En local, con PostgreSQL en Docker
+
+```bash
+docker compose up -d db
 ./mvnw spring-boot:run
 ```
 
-La API queda disponible en `http://localhost:8080/api/products`.
+Si se ejecuta fuera de Docker, la aplicación usa los valores de `DB_URL`, `DB_USERNAME` y
+`DB_PASSWORD` (o sus defaults de desarrollo). Requiere JDK 17 o superior.
 
-Para ejecutar los tests:
+### Tests
 
 ```bash
 ./mvnw test
 ```
 
+Los tests usan H2 en memoria con el perfil `test`, por lo que no necesitan PostgreSQL ni Docker.
 
-## Endpoints
+## 🔌 Endpoints
 
-| Método | Ruta | Descripción | Código |
+### Productos
+
+| Método | Ruta | Descripción | Códigos |
 | --- | --- | --- | --- |
-| `POST` | `/api/products` | Crear producto | `201` |
-| `GET` | `/api/products` | Listar productos | `200` |
-| `GET` | `/api/products/{id}` | Buscar por ID | `200` / `404` |
-| `PUT` | `/api/products/{id}` | Actualizar producto | `200` / `404` |
-| `DELETE` | `/api/products/{id}` | Eliminar producto | `204` / `404` |
+| `POST` | `/api/productos` | Crear producto | `201` + `Location`, `400` |
+| `GET` | `/api/productos` | Listar productos | `200` |
+| `GET` | `/api/productos/{id}` | Buscar por id | `200`, `404` |
+| `PUT` | `/api/productos/{id}` | Actualizar producto | `200`, `404`, `400` |
+| `DELETE` | `/api/productos/{id}` | Eliminar producto | `204`, `404`, `409` |
 
-Ejemplo de creación:
+### Pedidos
+
+| Método | Ruta | Descripción | Códigos |
+| --- | --- | --- | --- |
+| `POST` | `/api/pedidos` | Crear pedido y descontar stock | `201` + `Location`, `400`, `404` |
+| `GET` | `/api/pedidos` | Listar pedidos | `200` |
+| `GET` | `/api/pedidos/{id}` | Buscar pedido por id | `200`, `404` |
+| `PATCH` | `/api/pedidos/{id}/estado` | Cambiar estado del pedido | `200`, `400`, `404` |
+| `GET` | `/api/usuarios/{userId}/pedidos` | Historial de pedidos del usuario | `200` |
+
+### Estados de un pedido
+
+`PENDING` (inicial), `CONFIRMED`, `SHIPPED`, `DELIVERED`, `CANCELLED`.
+
+### Ejemplos
+
+Crear un producto:
 
 ```bash
-curl -X POST http://localhost:8080/api/products \
+curl -X POST http://localhost:8080/api/productos \
   -H "Content-Type: application/json" \
-  -d '{"name":"Café","price":5000,"stock":30,"category":"Bebida"}'
+  -d '{
+    "name": "Café",
+    "price": 5000,
+    "stock": 30,
+    "category": "Bebida",
+    "description": "Café molido 500 g",
+    "imageUrl": "https://placehold.co/300x300?text=Cafe"
+  }'
 ```
 
-## Estructura
+Crear un pedido:
+
+```bash
+curl -X POST http://localhost:8080/api/pedidos \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": 5,
+    "items": [
+      { "productId": 1, "quantity": 2 },
+      { "productId": 2, "quantity": 1 }
+    ]
+  }'
+```
+
+Consultar el historial de un usuario:
+
+```bash
+curl http://localhost:8080/api/usuarios/5/pedidos
+```
+
+Cambiar el estado de un pedido:
+
+```bash
+curl -X PATCH http://localhost:8080/api/pedidos/1/estado \
+  -H "Content-Type: application/json" \
+  -d '{"status": "CONFIRMED"}'
+```
+
+## 📋 Reglas de negocio
+
+- `name` y `category` de un producto no pueden estar vacíos.
+- `price` y `stock` de un producto no pueden ser negativos.
+- Un pedido debe tener un `userId` positivo y al menos un producto.
+- La cantidad de cada línea debe ser mayor a cero y no puede superar el stock disponible.
+- No se permiten productos duplicados dentro de un pedido.
+- Al crear un pedido se descuenta el stock y se guarda el precio del momento de la compra.
+- No se puede eliminar un producto que ya forma parte de un pedido: devuelve `409 Conflict`.
+- Los errores se devuelven con un formato único: `timestamp`, `status`, `error`, `message`, `path`.
+
+## 🗂️ Estructura
 
 ```
 src/main/java/com/techlab/backend/
-├── config/        # Datos de ejemplo
-├── controller/    # Endpoints REST
-├── dto/           # Request / Response
-├── exception/     # Manejo de errores
-├── model/         # Entidad Product
+├── config/        # Datos de ejemplo y configuración de CORS
+├── controller/    # Endpoints REST de productos y pedidos
+├── dto/           # Request / Response (records)
+├── exception/     # Excepciones y manejo centralizado de errores
+├── model/         # Entidades JPA (Product, Order, OrderItem) y OrderStatus
 ├── repository/    # Acceso a datos
 ├── service/       # Reglas de negocio
-└── util/          # Validaciones
+└── util/          # Validaciones reutilizables
 ```
 
-## Tecnologías
+`DataSeeder` carga 8 productos de ejemplo si la base está vacía (no se ejecuta en el perfil `test`).
 
-- Java 17
-- Spring Boot 4.2.0 (Web MVC + Data JPA)
-- H2 en memoria
-- JUnit 6, Mockito, AssertJ, MockMvc
-- Maven Wrapper
+## ✅ Checklist del proyecto final
 
+- [ ] CRUD completo de productos
+- [ ] Registro de pedidos con varios productos
+- [ ] Validación y descuento de stock
+- [ ] Historial de pedidos por usuario
+- [ ] Manejo centralizado de errores con códigos HTTP correctos
+- [ ] Persistencia en PostgreSQL
+- [ ] Ejecución con Docker Compose
+- [ ] Variables de entorno documentadas y `.env` fuera de git
+- [ ] Tests automatizados (servicio, controlador y repositorio)
+- [ ] README con instrucciones de ejecución y endpoints

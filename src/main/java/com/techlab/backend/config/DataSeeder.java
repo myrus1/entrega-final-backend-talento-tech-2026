@@ -33,13 +33,29 @@ public class DataSeeder implements ApplicationRunner {
             return;
         }
 
-        productService.saveProduct(new Product("Café", 5000, 30, "Bebida"));
-        productService.saveProduct(new Product("Yerba mate 1kg", 3200, 50, "Bebida"));
-        productService.saveProduct(new Product("Galletitas de agua", 1200, 80, "Almacén"));
-        productService.saveProduct(new Product("Fideosar Fainá 500g", 1450, 60, "Almacén"));
-        productService.saveProduct(new Product("Detergente líquido 750ml", 2100, 40, "Limpieza"));
-        productService.saveProduct(new Product("Queso crema 300g", 3800, 25, "Lácteos"));
-        productService.saveProduct(new Product("Leche descremada 1L", 1500, 50, "Lácteos"));
-        productService.saveProduct(new Product("Chocolate con almendras", 2900, 35, "Golosinas"));
+        productService.saveProduct(new Product("Café", 5000, 30, "Bebida",
+                "Café molido de tueste medio, paquete de 500 g.",
+                "https://placehold.co/300x300?text=Cafe"));
+        productService.saveProduct(new Product("Yerba mate 1kg", 3200, 50, "Bebida",
+                "Yerba mate elaborada con estacionamiento natural.",
+                "https://placehold.co/300x300?text=Yerba+Mate"));
+        productService.saveProduct(new Product("Galletitas de agua", 1200, 80, "Almacén",
+                "Galletitas crocantes sin azúcar agregada.",
+                "https://placehold.co/300x300?text=Galletitas"));
+        productService.saveProduct(new Product("Fideosar Fainá 500g", 1450, 60, "Almacén",
+                "Fideos de sémola de trigo candeal.",
+                "https://placehold.co/300x300?text=Fideos"));
+        productService.saveProduct(new Product("Detergente líquido 750ml", 2100, 40, "Limpieza",
+                "Detergente concentrado con aroma a limón.",
+                "https://placehold.co/300x300?text=Detergente"));
+        productService.saveProduct(new Product("Queso crema 300g", 3800, 25, "Lácteos",
+                "Queso crema untable clásico.",
+                "https://placehold.co/300x300?text=Queso+Crema"));
+        productService.saveProduct(new Product("Leche descremada 1L", 1500, 50, "Lácteos",
+                "Leche parcialmente descremada, sachet de 1 litro.",
+                "https://placehold.co/300x300?text=Leche"));
+        productService.saveProduct(new Product("Chocolate con almendras", 2900, 35, "Golosinas",
+                "Chocolate con leche y almendras enteras.",
+                "https://placehold.co/300x300?text=Chocolate"));
     }
 }

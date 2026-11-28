@@ -10,7 +10,9 @@ public record ProductResponse(
         String name,
         double price,
         int stock,
-        String category) {
+        String category,
+        String description,
+        String imageUrl) {
 
     public static ProductResponse from(Product product) {
         return new ProductResponse(
@@ -18,6 +20,8 @@ public record ProductResponse(
                 product.getName(),
                 product.getPrice(),
                 product.getStock(),
-                product.getCategory());
+                product.getCategory(),
+                product.getDescription(),
+                product.getImageUrl());
     }
 }

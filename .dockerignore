@@ -1,0 +1,10 @@
+target/
+.git/
+.gitignore
+.github/
+.env
+.idea/
+.vscode/
+*.iml
+AGENTS.md
+HELP.md

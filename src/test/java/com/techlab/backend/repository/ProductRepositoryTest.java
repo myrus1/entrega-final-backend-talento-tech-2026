@@ -49,4 +49,15 @@ class ProductRepositoryTest {
 
         assertThat(productRepository.findById(saved.getId())).isEmpty();
     }
+
+    @Test
+    void save_productWithDescriptionAndImage_persistsBothFields() {
+        Product saved = productRepository.save(new Product("Café", 5000, 30, "Bebida",
+                "Café molido", "https://placehold.co/300x300?text=Cafe"));
+
+        Product found = productRepository.findById(saved.getId()).orElseThrow();
+
+        assertThat(found.getDescription()).isEqualTo("Café molido");
+        assertThat(found.getImageUrl()).isEqualTo("https://placehold.co/300x300?text=Cafe");
+    }
 }
