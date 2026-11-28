@@ -23,6 +23,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.techlab.backend.exception.ProductInUseException;
 import com.techlab.backend.exception.ProductNotFoundException;
 import com.techlab.backend.model.Product;
 import com.techlab.backend.service.ProductService;
@@ -37,7 +38,8 @@ class ProductControllerTest {
     private ProductService productService;
 
     private Product buildProduct() {
-        Product product = new Product("Café", 5000, 30, "Bebida");
+        Product product = new Product("Café", 5000, 30, "Bebida",
+                "Café molido", "https://placehold.co/300x300?text=Cafe");
         product.setId(1L);
         return product;
     }
@@ -46,31 +48,32 @@ class ProductControllerTest {
     void createProduct_validRequest_returnsCreatedWithLocation() throws Exception {
         when(productService.saveProduct(any(Product.class))).thenReturn(buildProduct());
 
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/api/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
                                   "name": "Café",
                                   "price": 5000,
                                   "stock": 30,
-                                  "category": "Bebida"
+                                  "category": "Bebida",
+                                  "description": "Café molido",
+                                  "imageUrl": "https://placehold.co/300x300?text=Cafe"
                                 }
                                 """))
                 .andExpect(status().isCreated())
-                .andExpect(header().string("Location", containsString("/api/products/1")))
+                .andExpect(header().string("Location", containsString("/api/productos/1")))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Café"))
                 .andExpect(jsonPath("$.price").value(5000))
                 .andExpect(jsonPath("$.stock").value(30))
-                .andExpect(jsonPath("$.category").value("Bebida"));
+                .andExpect(jsonPath("$.category").value("Bebida"))
+                .andExpect(jsonPath("$.description").value("Café molido"))
+                .andExpect(jsonPath("$.imageUrl").value("https://placehold.co/300x300?text=Cafe"));
     }
 
     @Test
     void createProduct_invalidData_returnsBadRequest() throws Exception {
-        when(productService.saveProduct(any(Product.class)))
-                .thenThrow(new IllegalArgumentException("El nombre no puede estar vacío"));
-
-        mockMvc.perform(post("/api/products")
+        mockMvc.perform(post("/api/productos")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -83,7 +86,7 @@ class ProductControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("El nombre no puede estar vacío"))
-                .andExpect(jsonPath("$.path").value("/api/products"));
+                .andExpect(jsonPath("$.path").value("/api/productos"));
     }
 
     @Test
@@ -92,7 +95,7 @@ class ProductControllerTest {
         second.setId(2L);
         when(productService.listAll()).thenReturn(List.of(buildProduct(), second));
 
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/api/productos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").value(1))
@@ -104,7 +107,7 @@ class ProductControllerTest {
     void getAllProducts_emptyList_returnsEmptyArray() throws Exception {
         when(productService.listAll()).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/products"))
+        mockMvc.perform(get("/api/productos"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
@@ -113,7 +116,7 @@ class ProductControllerTest {
     void getProductById_existingId_returnsProduct() throws Exception {
         when(productService.getProductById(1L)).thenReturn(buildProduct());
 
-        mockMvc.perform(get("/api/products/1"))
+        mockMvc.perform(get("/api/productos/1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Café"));
@@ -123,7 +126,7 @@ class ProductControllerTest {
     void getProductById_missingId_returnsNotFound() throws Exception {
         when(productService.getProductById(99L)).thenThrow(new ProductNotFoundException(99L));
 
-        mockMvc.perform(get("/api/products/99"))
+        mockMvc.perform(get("/api/productos/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.message").value(containsString("99")));
@@ -131,7 +134,7 @@ class ProductControllerTest {
 
     @Test
     void getProductById_invalidIdType_returnsBadRequest() throws Exception {
-        mockMvc.perform(get("/api/products/abc"))
+        mockMvc.perform(get("/api/productos/abc"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400));
     }
@@ -142,7 +145,7 @@ class ProductControllerTest {
         updated.setId(1L);
         when(productService.updateProduct(eq(1L), any(Product.class))).thenReturn(updated);
 
-        mockMvc.perform(put("/api/products/1")
+        mockMvc.perform(put("/api/productos/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -163,7 +166,7 @@ class ProductControllerTest {
         when(productService.updateProduct(eq(99L), any(Product.class)))
                 .thenThrow(new ProductNotFoundException(99L));
 
-        mockMvc.perform(put("/api/products/99")
+        mockMvc.perform(put("/api/productos/99")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -178,10 +181,7 @@ class ProductControllerTest {
 
     @Test
     void updateProduct_invalidData_returnsBadRequest() throws Exception {
-        when(productService.updateProduct(eq(1L), any(Product.class)))
-                .thenThrow(new IllegalArgumentException("El valor debe ser positivo"));
-
-        mockMvc.perform(put("/api/products/1")
+        mockMvc.perform(put("/api/productos/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -197,7 +197,7 @@ class ProductControllerTest {
 
     @Test
     void deleteProduct_existingId_returnsNoContent() throws Exception {
-        mockMvc.perform(delete("/api/products/1"))
+        mockMvc.perform(delete("/api/productos/1"))
                 .andExpect(status().isNoContent());
 
         verify(productService).deleteProduct(1L);
@@ -207,8 +207,18 @@ class ProductControllerTest {
     void deleteProduct_missingId_returnsNotFound() throws Exception {
         doThrow(new ProductNotFoundException(99L)).when(productService).deleteProduct(99L);
 
-        mockMvc.perform(delete("/api/products/99"))
+        mockMvc.perform(delete("/api/productos/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value(containsString("99")));
+    }
+
+    @Test
+    void deleteProduct_withAssociatedOrders_returnsConflict() throws Exception {
+        doThrow(new ProductInUseException(1L)).when(productService).deleteProduct(1L);
+
+        mockMvc.perform(delete("/api/productos/1"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value(containsString("pedidos asociados")));
     }
 }

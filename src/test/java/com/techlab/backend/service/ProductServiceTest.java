@@ -16,8 +16,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.techlab.backend.exception.ProductInUseException;
 import com.techlab.backend.exception.ProductNotFoundException;
 import com.techlab.backend.model.Product;
+import com.techlab.backend.repository.OrderItemRepository;
 import com.techlab.backend.repository.ProductRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -25,6 +27,9 @@ class ProductServiceTest {
 
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    private OrderItemRepository orderItemRepository;
 
     @InjectMocks
     private ProductService productService;
@@ -210,6 +215,20 @@ class ProductServiceTest {
         assertThatThrownBy(() -> productService.deleteProduct(99L))
                 .isInstanceOf(ProductNotFoundException.class)
                 .hasMessageContaining("99");
+
+        verify(productRepository, never()).delete(any(Product.class));
+    }
+
+    @Test
+    void deleteProduct_withAssociatedOrders_throwsProductInUseException() {
+        Product stored = buildProduct();
+        stored.setId(1L);
+        when(productRepository.findById(1L)).thenReturn(Optional.of(stored));
+        when(orderItemRepository.existsByProductId(1L)).thenReturn(true);
+
+        assertThatThrownBy(() -> productService.deleteProduct(1L))
+                .isInstanceOf(ProductInUseException.class)
+                .hasMessageContaining("pedidos asociados");
 
         verify(productRepository, never()).delete(any(Product.class));
     }

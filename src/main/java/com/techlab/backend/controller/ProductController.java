@@ -19,12 +19,14 @@ import com.techlab.backend.dto.ProductResponse;
 import com.techlab.backend.model.Product;
 import com.techlab.backend.service.ProductService;
 
+import jakarta.validation.Valid;
+
 /**
  * Endpoints REST del CRUD de productos.
  * Reemplaza el menú de consola del proyecto original.
  */
 @RestController
-@RequestMapping("/api/products")
+@RequestMapping("/api/productos")
 public class ProductController {
 
     private final ProductService productService;
@@ -35,7 +37,7 @@ public class ProductController {
 
     // Crear un producto -> 201 Created con la ubicación del recurso
     @PostMapping
-    public ResponseEntity<ProductResponse> createProduct(@RequestBody ProductRequest request) {
+    public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody ProductRequest request) {
         Product saved = productService.saveProduct(request.toEntity());
 
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -62,7 +64,7 @@ public class ProductController {
 
     // Actualizar un producto existente
     @PutMapping("/{id}")
-    public ProductResponse updateProduct(@PathVariable Long id, @RequestBody ProductRequest request) {
+    public ProductResponse updateProduct(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
         Product updated = productService.updateProduct(id, request.toEntity());
         return ProductResponse.from(updated);
     }

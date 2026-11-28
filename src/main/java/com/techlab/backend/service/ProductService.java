@@ -4,8 +4,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.techlab.backend.exception.ProductInUseException;
 import com.techlab.backend.exception.ProductNotFoundException;
 import com.techlab.backend.model.Product;
+import com.techlab.backend.repository.OrderItemRepository;
 import com.techlab.backend.repository.ProductRepository;
 import com.techlab.backend.util.Validator;
 
@@ -17,9 +19,11 @@ import com.techlab.backend.util.Validator;
 public class ProductService {
 
     private final ProductRepository productRepository;
+    private final OrderItemRepository orderItemRepository;
 
-    public ProductService(ProductRepository productRepository) {
+    public ProductService(ProductRepository productRepository, OrderItemRepository orderItemRepository) {
         this.productRepository = productRepository;
+        this.orderItemRepository = orderItemRepository;
     }
 
     public Product saveProduct(Product product) {
@@ -65,6 +69,12 @@ public class ProductService {
     public void deleteProduct(Long id) {
 
         Product product = getProductById(id);
+
+        // No se puede borrar un producto que ya forma parte de un pedido
+        if (orderItemRepository.existsByProductId(id)) {
+            throw new ProductInUseException(id);
+        }
+
         productRepository.delete(product);
     }
 }
