@@ -7,7 +7,7 @@ API de e-commerce con **CRUD de productos** y **gestión de pedidos**: valida st
 totales, descuenta inventario y expone el historial de pedidos por usuario. Persiste en
 **PostgreSQL** y se ejecuta con **Docker Compose**.
 
-## 🧱 Stack
+## Stack
 
 - Java 21 en ejecución (el proyecto compila con `release` 17)
 - Spring Boot 4.2.0 (Web MVC, Data JPA, Bean Validation)
@@ -17,7 +17,7 @@ totales, descuenta inventario y expone el historial de pedidos por usuario. Pers
 - JUnit 6, Mockito, AssertJ, MockMvc
 - Maven Wrapper
 
-## ⚙️ Variables de entorno
+## Variables de entorno
 
 Copiar `.env.example` a `.env` y ajustar los valores. El archivo `.env` está ignorado por git.
 
@@ -35,7 +35,7 @@ Copiar `.env.example` a `.env` y ajustar los valores. El archivo `.env` está ig
 cp .env.example .env
 ```
 
-## 🚀 Cómo ejecutar
+## Cómo ejecutar
 
 ### Con Docker Compose (recomendado)
 
@@ -95,7 +95,7 @@ dejá el mapeo en `5433` para evitar el conflicto.
 
 Los tests usan H2 en memoria con el perfil `test`, por lo que no necesitan PostgreSQL ni Docker.
 
-## 🔌 Endpoints
+## Endpoints
 
 ### Productos
 
@@ -166,7 +166,7 @@ curl -X PATCH http://localhost:8080/api/pedidos/1/estado \
   -d '{"status": "CONFIRMED"}'
 ```
 
-## 📋 Reglas de negocio
+## Reglas de negocio
 
 - `name` y `category` de un producto no pueden estar vacíos.
 - `price` y `stock` de un producto no pueden ser negativos.
@@ -177,7 +177,7 @@ curl -X PATCH http://localhost:8080/api/pedidos/1/estado \
 - No se puede eliminar un producto que ya forma parte de un pedido: devuelve `409 Conflict`.
 - Los errores se devuelven con un formato único: `timestamp`, `status`, `error`, `message`, `path`.
 
-## 🗂️ Estructura
+## Estructura
 
 ```
 src/main/java/com/techlab/backend/
@@ -193,7 +193,7 @@ src/main/java/com/techlab/backend/
 
 `DataSeeder` carga 8 productos de ejemplo si la base está vacía (no se ejecuta en el perfil `test`).
 
-## ✅ Checklist del proyecto final
+## Checklist del proyecto final
 
 - [ ] CRUD completo de productos
 - [ ] Registro de pedidos con varios productos
