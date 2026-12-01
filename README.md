@@ -113,12 +113,12 @@ Crear un producto:
 curl -X POST http://localhost:8080/api/productos \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "Café",
-    "price": 5000,
-    "stock": 30,
-    "category": "Bebida",
-    "description": "Café molido 500 g",
-    "imageUrl": "https://placehold.co/300x300?text=Cafe"
+    "name": "Notebook Pro",
+    "price": 120000,
+    "stock": 15,
+    "category": "Computación",
+    "description": "Notebook de alto rendimiento con 16 GB de RAM y 512 GB SSD.",
+    "imageUrl": "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80"
   }'
 ```
 

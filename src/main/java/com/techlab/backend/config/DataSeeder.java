@@ -33,29 +33,29 @@ public class DataSeeder implements ApplicationRunner {
             return;
         }
 
-        productService.saveProduct(new Product("Café", 5000, 30, "Bebida",
-                "Café molido de tueste medio, paquete de 500 g.",
-                "https://placehold.co/300x300?text=Cafe"));
-        productService.saveProduct(new Product("Yerba mate 1kg", 3200, 50, "Bebida",
-                "Yerba mate elaborada con estacionamiento natural.",
-                "https://placehold.co/300x300?text=Yerba+Mate"));
-        productService.saveProduct(new Product("Galletitas de agua", 1200, 80, "Almacén",
-                "Galletitas crocantes sin azúcar agregada.",
-                "https://placehold.co/300x300?text=Galletitas"));
-        productService.saveProduct(new Product("Fideosar Fainá 500g", 1450, 60, "Almacén",
-                "Fideos de sémola de trigo candeal.",
-                "https://placehold.co/300x300?text=Fideos"));
-        productService.saveProduct(new Product("Detergente líquido 750ml", 2100, 40, "Limpieza",
-                "Detergente concentrado con aroma a limón.",
-                "https://placehold.co/300x300?text=Detergente"));
-        productService.saveProduct(new Product("Queso crema 300g", 3800, 25, "Lácteos",
-                "Queso crema untable clásico.",
-                "https://placehold.co/300x300?text=Queso+Crema"));
-        productService.saveProduct(new Product("Leche descremada 1L", 1500, 50, "Lácteos",
-                "Leche parcialmente descremada, sachet de 1 litro.",
-                "https://placehold.co/300x300?text=Leche"));
-        productService.saveProduct(new Product("Chocolate con almendras", 2900, 35, "Golosinas",
-                "Chocolate con leche y almendras enteras.",
-                "https://placehold.co/300x300?text=Chocolate"));
+        productService.saveProduct(new Product("Notebook Pro", 120000, 15, "Computación",
+                "Notebook de alto rendimiento con 16 GB de RAM, 512 GB SSD y pantalla Full HD.",
+                "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80"));
+        productService.saveProduct(new Product("Smartphone X", 85000, 10, "Celulares",
+                "Teléfono inteligente con cámara de 64 MP, pantalla OLED y batería de larga duración.",
+                "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80"));
+        productService.saveProduct(new Product("Auriculares Inalámbricos", 15000, 25, "Audio",
+                "Auriculares con cancelación activa de ruido y hasta 24 horas de reproducción.",
+                "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80"));
+        productService.saveProduct(new Product("Monitor UltraWide", 65000, 5, "Computación",
+                "Monitor curvo de 34 pulgadas con resolución WQHD, ideal para productividad y gaming.",
+                "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80"));
+        productService.saveProduct(new Product("Teclado Mecánico", 12000, 20, "Periféricos",
+                "Teclado mecánico con switches rojos, retroiluminación RGB y diseño compacto.",
+                "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"));
+        productService.saveProduct(new Product("Mouse Gamer", 8000, 30, "Periféricos",
+                "Mouse ergonómico con sensor óptico de alta precisión y botones programables.",
+                "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=80"));
+        productService.saveProduct(new Product("Smartwatch Fit", 25000, 12, "Wearables",
+                "Reloj inteligente con monitor de ritmo cardíaco, GPS y resistencia al agua.",
+                "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"));
+        productService.saveProduct(new Product("Cámara Web HD", 18000, 3, "Accesorios",
+                "Cámara web Full HD 1080p con micrófono integrado y enfoque automático.",
+                "https://images.unsplash.com/photo-1587826080692-f439cd0b70da?auto=format&fit=crop&w=800&q=80"));
     }
 }
