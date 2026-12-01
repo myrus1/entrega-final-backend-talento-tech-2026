@@ -26,7 +26,7 @@ Copiar `.env.example` a `.env` y ajustar los valores. El archivo `.env` está ig
 | `POSTGRES_DB` | Nombre de la base usada por el contenedor | `techlab` |
 | `POSTGRES_USER` | Usuario de PostgreSQL | `techlab` |
 | `POSTGRES_PASSWORD` | Contraseña de PostgreSQL | `change_me` |
-| `DB_URL` | JDBC de conexión de la aplicación (ejecución local) | `jdbc:postgresql://localhost:5432/techlab` |
+| `DB_URL` | JDBC de conexión de la aplicación (ejecución local) | `jdbc:postgresql://localhost:5433/techlab` |
 | `DB_USERNAME` | Usuario que usa la aplicación | `techlab` |
 | `DB_PASSWORD` | Contraseña que usa la aplicación | `change_me` |
 | `APP_CORS_ALLOWED_ORIGINS` | Orígenes permitidos para CORS, separados por coma | `http://localhost:3000` |
@@ -49,6 +49,11 @@ docker compose up --build
 La API queda disponible en `http://localhost:8080`. Los datos de PostgreSQL se guardan en el
 volumen `postgres-data`.
 
+> **Puerto de PostgreSQL:** el contenedor publica la base en el puerto **5433** del host
+> (`"5433:5432"`) para no chocar con un PostgreSQL local que ya esté usando el `5432`. La API
+> dentro de Docker se sigue conectando por la red interna a `db:5432`, así que este cambio no la
+> afecta.
+
 Para detener los servicios:
 
 ```bash
@@ -70,6 +75,17 @@ docker compose up -d db
 
 Si se ejecuta fuera de Docker, la aplicación usa los valores de `DB_URL`, `DB_USERNAME` y
 `DB_PASSWORD` (o sus defaults de desarrollo). Requiere JDK 17 o superior.
+
+Con el mapeo actual de Docker Compose, la base queda expuesta en `localhost:5433`, por eso
+`.env.example` define:
+
+```properties
+DB_URL=jdbc:postgresql://localhost:5433/techlab
+```
+
+Si preferís usar el puerto estándar `5432`, cambiá el mapeo en `docker-compose.yml` a
+`"5432:5432"` y ajustá `DB_URL` en consecuencia. Si ya tenés un PostgreSQL local en el `5432`,
+dejá el mapeo en `5433` para evitar el conflicto.
 
 ### Tests
 
