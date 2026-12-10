@@ -7,6 +7,9 @@ API de e-commerce con **CRUD de productos** y **gestión de pedidos**: valida st
 totales, descuenta inventario y expone el historial de pedidos por usuario. Persiste en
 **PostgreSQL** y se ejecuta con **Docker Compose**.
 
+## Enlaces 
+Repositorio Frontend: https://github.com/myrus1/proyecto-curso-react
+
 ## Stack
 
 - Java 21 en ejecución (el proyecto compila con `release` 17)
